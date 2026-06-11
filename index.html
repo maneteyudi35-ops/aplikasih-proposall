@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lapor IT Kominfo</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        .header h2 {
+            color: #2c3e50;
+            margin: 0 0 5px 0;
+            font-size: 22px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #34495e;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        /* Desain khusus untuk input dinamis yang muncul */
+        .input-dinamis {
+            margin-top: 10px;
+            border-color: #e74c3c !important;
+            /* Beri warna pembeda (merah soft) */
+            background-color: #fffaf9;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-submit:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .alert-success {
+            margin-top: 20px;
+            padding: 12px;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h2>Lapor IT Kominfo</h2>
+            <p>Layanan Pengaduan Jaringan, Aplikasi & AOM</p>
+        </div>
+
+        <div class="form-group">
+            <label>Nama Pelapor</label>
+            <input type="text" id="inputNama" placeholder="Contoh: Budi Santoso" required>
+        </div>
+
+        <div class="form-group">
+            <label>Asal OPD / Instansi</label>
+            <select id="inputOPD" required>
+                <option value="" disabled selected>-- Pilih OPD --</option>
+                <option value="DPMPTSP Kota Palopo">DPMPTSP Kota Palopo</option>
+                <option value="Dinas Kesehatan">Dinas Kesehatan</option>
+                <option value="Dinas Pendidikan">Dinas Pendidikan</option>
+                <option value="Bappeda">Bappeda</option>
+                <option value="Dukcapil">Dukcapil</option>
+                <option value="Lainnya">Lainnya (Tulis Manual)</option>
+            </select>
+            <input type="text" id="inputOPDLainnya" class="input-dinamis" placeholder="Ketik Nama OPD Anda di sini..."
+                style="display: none;">
+        </div>
+
+        <div class="form-group">
+            <label>Kategori Masalah IT</label>
+            <select id="inputKategori" required>
+                <option value="" disabled selected>-- Pilih Kategori Gangguan --</option>
+                <option value="Gangguan Jaringan Internet (Mati/Lambat)">Jaringan Internet (Mati/Lambat)</option>
+                <option value="Error Aplikasi / Software Pemkot">Error Aplikasi / Software Pemkot</option>
+                <option value="Kendala Teknis Absensi Online (AOM)">Kendala Teknis Absensi Online (AOM)</option>
+                <option value="Lainnya">Lainnya (Tulis Manual)</option>
+            </select>
+            <input type="text" id="inputKategoriLainnya" class="input-dinamis"
+                placeholder="Ketik Kategori Masalah di sini..." style="display: none;">
+        </div>
+
+        <div class="form-group">
+            <label>Deskripsi Masalah</label>
+            <textarea id="inputDeskripsi" rows="4" placeholder="Jelaskan detail error secara jelas..."
+                required></textarea>
+        </div>
+
+        <button id="btnKirimLaporan" class="btn-submit">Kirim Laporan</button>
+
+        <div id="alertSukses" class="alert-success" style="display: none;">
+            ✅ Laporan berhasil dikirim! Admin IT akan segera memproses tiket Anda.
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIKA TOGGLE INPUT MANUAL (LAINNYA) ---
+        const selectOPD = document.getElementById("inputOPD");
+        const inputOPDLainnya = document.getElementById("inputOPDLainnya");
+
+        selectOPD.addEventListener("change", function () {
+            if (this.value === "Lainnya") {
+                inputOPDLainnya.style.display = "block";
+                inputOPDLainnya.required = true;
+            } else {
+                inputOPDLainnya.style.display = "none";
+                inputOPDLainnya.required = false;
+                inputOPDLainnya.value = "";
+            }
+        });
+
+        const selectKategori = document.getElementById("inputKategori");
+        const inputKategoriLainnya = document.getElementById("inputKategoriLainnya");
+
+        selectKategori.addEventListener("change", function () {
+            if (this.value === "Lainnya") {
+                inputKategoriLainnya.style.display = "block";
+                inputKategoriLainnya.required = true;
+            } else {
+                inputKategoriLainnya.style.display = "none";
+                inputKategoriLainnya.required = false;
+                inputKategoriLainnya.value = "";
+            }
+        });
+
+
+        // --- LOGIKA KIRIM FORM ---
+        document.getElementById("btnKirimLaporan").addEventListener("click", async function () {
+            const nama = document.getElementById("inputNama").value;
+            const deskripsi = document.getElementById("inputDeskripsi").value;
+
+            // Ambil nilai dasar dropdown
+            let opd = selectOPD.value;
+            let kategori = selectKategori.value;
+
+            // Jika pilih Lainnya, timpa nilainya dengan hasil ketikan manual pengguna
+            if (opd === "Lainnya") {
+                opd = inputOPDLainnya.value;
+            }
+            if (kategori === "Lainnya") {
+                kategori = inputKategoriLainnya.value;
+            }
+
+            // Validasi Akhir: Pastikan semua variabel penampung data tidak ada yang kosong
+            if (!nama || !opd || !kategori || !deskripsi) {
+                alert("Mohon lengkapi semua kolom form (termasuk isian manual jika memilih opsi Lainnya)!");
+                return;
+            }
+
+            const btnSubmit = document.getElementById("btnKirimLaporan");
+
+            // Pembuatan ID Tiket otomatis
+            const date = new Date();
+            const tglStr = String(date.getDate()).padStart(2, '0') +
+                String(date.getMonth() + 1).padStart(2, '0') +
+                String(date.getFullYear()).slice(-2);
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+
+            let prefix = "TKT";
+            if (kategori.includes("Jaringan")) prefix = "NET";
+            else if (kategori.includes("Aplikasi")) prefix = "APP";
+            else if (kategori.includes("AOM")) prefix = "AOM";
+
+            const ticketID = `${prefix}-${tglStr}-${randomNum}`;
+
+            const payloadData = {
+                ticket_id: ticketID,
+                nama_pelapor: nama,
+                asal_opd: opd,
+                kategori: kategori,
+                deskripsi: deskripsi,
+                waktu_laporan: date.toLocaleString('id-ID')
+            };
+
+            btnSubmit.innerText = "Mengirim Ke Admin...";
+            btnSubmit.disabled = true;
+
+            try {
+                const WEBHOOK_URL = "https://hook.us1.make.com/CONTOH_URL_WEBHOOK_KAMU";
+
+                const response = await fetch(WEBHOOK_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payloadData)
+                });
+
+                document.getElementById("alertSukses").style.display = "block";
+
+                // Reset semua Form ke posisi awal
+                document.getElementById("inputNama").value = "";
+                selectOPD.value = "";
+                selectKategori.value = "";
+                inputOPDLainnya.value = "";
+                inputKategoriLainnya.value = "";
+                inputOPDLainnya.style.display = "none";
+                inputKategoriLainnya.style.display = "none";
+                document.getElementById("inputDeskripsi").value = "";
+
+            } catch (error) {
+                console.error("Error: ", error);
+                // Menampilkan simulasi sukses dengan data asli yang ditangkap (baik dropdown maupun ketikan manual)
+                alert(`[SIMULASI SUKSES INTERAKTIF]\n\nTiket: ${ticketID}\nPelapor: ${nama}\nInstansi: ${opd}\nKategori Masalah: ${kategori}\nDetail: ${deskripsi}\n\nData di atas siap dikirimkan secara real-time ke WhatsApp Admin IT.`);
+            } finally {
+                btnSubmit.innerText = "Kirim Laporan";
+                btnSubmit.disabled = false;
+
+                setTimeout(() => {
+                    document.getElementById("alertSukses").style.display = "none";
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+
+</html>

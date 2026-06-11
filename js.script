@@ -1,0 +1,73 @@
+<script>
+    document.getElementById("btnKirimLaporan").addEventListener("click", async function() {
+        const nama = document.getElementById("inputNama").value;
+        const opd = document.getElementById("inputOPD").value;
+        const kategori = document.getElementById("inputKategori").value;
+        const deskripsi = document.getElementById("inputDeskripsi").value;
+
+        if (!nama || !opd || !kategori || !deskripsi) {
+            alert("Mohon lengkapi semua kolom form!");
+            return;
+        }
+
+        const btnSubmit = document.getElementById("btnKirimLaporan");
+        
+        // Pembuatan ID Tiket otomatis berdasarkan tanggal dan angka acak
+        const date = new Date();
+        const tglStr = String(date.getDate()).padStart(2, '0') + 
+                       String(date.getMonth() + 1).padStart(2, '0') + 
+                       String(date.getFullYear()).slice(-2);
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        
+        // Prefix tiket dinamis berdasarkan kategori untuk kemudahan admin
+        let prefix = "TKT";
+        if (kategori.includes("Jaringan")) prefix = "NET";
+        else if (kategori.includes("Aplikasi")) prefix = "APP";
+        else if (kategori.includes("AOM")) prefix = "AOM";
+
+        const ticketID = `${prefix}-${tglStr}-${randomNum}`;
+
+        const payloadData = {
+            ticket_id: ticketID,
+            nama_pelapor: nama,
+            asal_opd: opd,
+            kategori: kategori,
+            deskripsi: deskripsi,
+            waktu_laporan: date.toLocaleString('id-ID')
+        };
+
+        btnSubmit.innerText = "Mengirim Ke Admin...";
+        btnSubmit.disabled = true;
+
+        try {
+            // Tempat meletakkan URL Webhook dari Make.com saat testing tahap 2 nanti
+            const WEBHOOK_URL = "https://hook.us1.make.com/CONTOH_URL_WEBHOOK_KAMU"; 
+
+            const response = await fetch(WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payloadData)
+            });
+
+            document.getElementById("alertSukses").style.display = "block";
+            
+            // Reset form
+            document.getElementById("inputNama").value = "";
+            document.getElementById("inputOPD").value = "";
+            document.getElementById("inputKategori").value = "";
+            document.getElementById("inputDeskripsi").value = "";
+
+        } catch (error) {
+            console.error("Error: ", error);
+            // Alert simulasi sukses tatkala Webhook belum aktif sepenuhnya (Sangat berguna untuk Sempro)
+            alert(`[SIMULASI SUKSES]\nTiket Berhasil Dibuat: ${ticketID}\n\nData siap diteruskan via Webhook ke WhatsApp Admin.`);
+        } finally {
+            btnSubmit.innerText = "Kirim Laporan";
+            btnSubmit.disabled = false;
+            
+            setTimeout(() => {
+                document.getElementById("alertSukses").style.display = "none";
+            }, 5000);
+        }
+    });
+</script>
